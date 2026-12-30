@@ -1,0 +1,726 @@
+/* :root lưu các màu và giá trị dùng chung, giúp đổi màu toàn trang tại một nơi. */
+    :root {
+      --pink-50: #fff8fc; /* Màu hồng gần trắng, dùng cho nền sáng nhất. */
+      --pink-100: #ffedf5; /* Màu hồng rất nhạt, dùng cho các vùng nền phụ. */
+      --pink-200: #ffd8e8; /* Màu hồng pastel, dùng cho viền và chi tiết trang trí. */
+      --pink-300: #ffb8d2; /* Màu hồng trung bình, dùng cho nút và điểm nhấn. */
+      --pink-400: #f58db7; /* Màu hồng đậm hơn, dùng cho hiệu ứng và tiêu đề. */
+      --pink-500: #df6698; /* Màu hồng nổi bật, dùng cho chữ nhấn mạnh. */
+      --rose-900: #63384d; /* Màu nâu hồng đậm, giúp chữ dễ đọc trên nền sáng. */
+      --text-soft: #8b6477; /* Màu chữ phụ, dùng cho mô tả và chú thích. */
+      --white-glass: rgba(255, 255, 255, 0.76); /* Màu trắng trong suốt cho thẻ kính mờ. */
+      --soft-shadow: 0 18px 55px rgba(173, 93, 130, 0.13); /* Bóng nhẹ tạo chiều sâu. */
+      --round-large: 28px; /* Bo góc lớn dùng cho thẻ nội dung. */
+      --round-medium: 18px; /* Bo góc vừa dùng cho nút và ảnh. */
+      --page-width: 1000px; /* Chiều rộng tối đa của nội dung trên màn hình lớn. */
+    }
+
+    /* Dấu * chọn mọi phần tử để thống nhất cách tính kích thước. */
+    * {
+      box-sizing: border-box; /* Tính cả padding và border trong chiều rộng, dễ căn chỉnh hơn. */
+    }
+
+    /* Thiết lập hành vi cuộn cho toàn bộ trang. */
+    html {
+      scroll-behavior: smooth; /* Khi chuyển tới một khu vực, trang cuộn từ từ thay vì nhảy đột ngột. */
+      scroll-padding-top: 24px; /* Tạo khoảng đệm phía trên khi cuộn đến một mục. */
+    }
+
+    /* Định dạng phần thân trang. */
+    body {
+      margin: 0; /* Xóa lề mặc định của trình duyệt. */
+      min-width: 320px; /* Đảm bảo bố cục không bị vỡ trên màn hình điện thoại rất nhỏ. */
+      min-height: 100vh; /* Cho phần thân tối thiểu cao bằng màn hình. */
+      overflow-x: hidden; /* Tránh xuất hiện thanh cuộn ngang do hiệu ứng trang trí. */
+      color: var(--rose-900); /* Đặt màu chữ mặc định của toàn trang. */
+      background: linear-gradient(145deg, #fff8fc 0%, #ffeef5 48%, #fff7fb 100%); /* Tạo nền chuyển sắc hồng pastel. */
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif; /* Ưu tiên font hệ thống phổ biến, hỗ trợ tiếng Việt. */
+      -webkit-font-smoothing: antialiased; /* Làm nét chữ mượt hơn trên một số trình duyệt WebKit. */
+      text-rendering: optimizeLegibility; /* Ưu tiên khả năng đọc chữ. */
+    }
+
+    /* Tạo hai vùng sáng mờ phía sau nội dung để nền có chiều sâu. */
+    body::before {
+      content: ""; /* Bắt buộc có content để pseudo-element được hiển thị. */
+      position: fixed; /* Giữ vùng sáng cố định khi người xem cuộn trang. */
+      inset: 0; /* Kéo vùng trang trí phủ kín bốn cạnh màn hình. */
+      z-index: -2; /* Đưa vùng sáng xuống phía sau nội dung. */
+      pointer-events: none; /* Không để vùng trang trí cản thao tác chạm hoặc nhấn. */
+      background: radial-gradient(circle at 12% 15%, rgba(255, 186, 215, 0.34), transparent 28%), radial-gradient(circle at 88% 70%, rgba(255, 210, 229, 0.36), transparent 30%); /* Vẽ các quầng sáng pastel. */
+    }
+
+    /* Canvas phủ màn hình, là nơi JavaScript vẽ pháo hoa. */
+    #fireworksCanvas {
+      position: fixed; /* Cố định canvas theo màn hình, không cuộn cùng nội dung. */
+      inset: 0; /* Kéo canvas phủ kín màn hình. */
+      z-index: 5; /* Đặt pháo hoa trên nền nhưng dưới các nút và nội dung chính. */
+      width: 100%; /* Đặt chiều rộng hiển thị bằng chiều rộng màn hình. */
+      height: 100%; /* Đặt chiều cao hiển thị bằng chiều cao màn hình. */
+      pointer-events: none; /* Không chặn thao tác chạm vào các nút bên dưới. */
+    }
+
+    /* Vùng bao toàn bộ nội dung chính. */
+    .page-shell {
+      width: min(calc(100% - 32px), var(--page-width)); /* Giữ lề hai bên trên điện thoại và giới hạn chiều rộng trên máy tính. */
+      margin: 0 auto; /* Căn trang vào giữa theo chiều ngang. */
+      padding: 34px 0 46px; /* Tạo khoảng trống phía trên và dưới trang. */
+    }
+
+    /* Khu vực mở đầu chứa lời giới thiệu và phong bì. */
+    .opening {
+      min-height: min(720px, calc(100svh - 40px)); /* Giúp màn hình mở đầu gần bằng chiều cao màn hình, nhưng không quá cao. */
+      display: flex; /* Dùng Flexbox để sắp xếp nội dung. */
+      flex-direction: column; /* Xếp các phần tử theo chiều dọc. */
+      align-items: center; /* Căn các phần tử vào giữa theo chiều ngang. */
+      justify-content: center; /* Căn nội dung vào giữa theo chiều dọc. */
+      text-align: center; /* Căn chữ giữa. */
+      padding: 28px 12px 50px; /* Tạo khoảng đệm quanh nội dung. */
+    }
+
+    /* Dòng chữ nhỏ phía trên tiêu đề. */
+    .eyebrow {
+      margin: 0 0 14px; /* Tạo khoảng cách phía dưới dòng chữ nhỏ. */
+      color: var(--pink-500); /* Dùng màu hồng đậm để tạo điểm nhấn. */
+      font-size: 0.76rem; /* Giữ dòng chữ nhỏ hơn nội dung chính. */
+      font-weight: 800; /* Làm chữ đậm để dễ nhận biết. */
+      letter-spacing: 0.19em; /* Tăng khoảng cách giữa các ký tự tạo cảm giác thanh thoát. */
+      text-transform: uppercase; /* Chuyển chữ tiếng Anh thành chữ in hoa; ký tự tiếng Việt không bị ảnh hưởng. */
+    }
+
+    /* Tiêu đề lớn của màn hình mở đầu. */
+    .opening h1 {
+      max-width: 740px; /* Giới hạn chiều rộng để tiêu đề không quá dài trên máy tính. */
+      margin: 0; /* Xóa lề mặc định của tiêu đề. */
+      color: var(--rose-900); /* Dùng màu chữ chính. */
+      font-size: clamp(2.2rem, 7vw, 5rem); /* Tự co giãn theo màn hình, không quá nhỏ hoặc quá lớn. */
+      font-weight: 800; /* Tạo tiêu đề rõ nét. */
+      line-height: 1.08; /* Thu gọn khoảng cách giữa các dòng tiêu đề. */
+      letter-spacing: -0.045em; /* Thu nhẹ khoảng cách chữ để tiêu đề trông liền mạch. */
+    }
+
+    /* Tô màu riêng cho tên Na Na trong tiêu đề. */
+    .opening h1 span {
+      color: var(--pink-500); /* Dùng hồng nổi bật cho tên người nhận. */
+    }
+
+    /* Đoạn mô tả ngắn dưới tiêu đề. */
+    .opening-copy {
+      max-width: 520px; /* Giới hạn độ dài dòng để đọc thoải mái. */
+      margin: 18px auto 0; /* Tạo khoảng cách phía trên và căn giữa. */
+      color: var(--text-soft); /* Dùng màu chữ phụ dịu mắt. */
+      font-size: clamp(0.98rem, 2.5vw, 1.08rem); /* Chỉnh cỡ chữ linh hoạt theo màn hình. */
+      line-height: 1.7; /* Tăng khoảng cách dòng cho dễ đọc. */
+    }
+
+    /* Lớp chữ chỉ dành cho trình đọc màn hình, không chiếm chỗ trên giao diện. */
+    .visually-hidden {
+      position: absolute; /* Đưa phần tử ra khỏi luồng bố cục bình thường. */
+      width: 1px; /* Thu chiều rộng xuống mức tối thiểu. */
+      height: 1px; /* Thu chiều cao xuống mức tối thiểu. */
+      padding: 0; /* Không để padding làm tăng kích thước phần tử. */
+      margin: -1px; /* Đẩy phần tử ra ngoài vùng nhìn thấy. */
+      overflow: hidden; /* Ẩn phần nội dung vượt quá kích thước 1 pixel. */
+      clip: rect(0, 0, 0, 0); /* Cắt vùng hiển thị để người dùng không nhìn thấy. */
+      white-space: nowrap; /* Không cho chữ tự xuống dòng. */
+      border: 0; /* Bỏ viền mặc định. */
+    }
+
+    /* Nút phong bì có thể chạm hoặc nhấn để mở. */
+    .envelope-button {
+      position: relative; /* Làm mốc định vị cho các chi tiết bên trong nút. */
+      display: grid; /* Dùng Grid để căn phong bì và dòng hướng dẫn. */
+      justify-items: center; /* Căn các phần tử con vào giữa theo chiều ngang. */
+      gap: 18px; /* Tạo khoảng cách giữa hình phong bì và dòng hướng dẫn. */
+      margin-top: 52px; /* SỬA LỖI CHỒNG LẤN: tăng khoảng trống phía trên phong bì để các lớp mở ra không chạm vào đoạn mô tả. */
+      padding: 0; /* Bỏ padding mặc định của nút. */
+      border: 0; /* Bỏ viền nút mặc định. */
+      background: transparent; /* Để nền nút trong suốt. */
+      color: var(--rose-900); /* Đặt màu chữ của nút. */
+      font: inherit; /* Kế thừa kiểu chữ từ phần thân trang. */
+      cursor: pointer; /* Hiển thị con trỏ dạng bàn tay trên máy tính. */
+      -webkit-tap-highlight-color: transparent; /* Bỏ lớp nháy màu mặc định khi chạm trên một số trình duyệt di động. */
+    }
+
+    /* Vẽ thân phong bì bằng CSS, không cần ảnh minh họa bên ngoài. */
+    .envelope {
+      position: relative; /* Làm mốc cho lá thư, nắp và mặt phong bì. */
+      display: block; /* Hiển thị phần tử như một khối. */
+      width: min(70vw, 270px); /* Phong bì co theo màn hình và tối đa rộng 270 pixel. */
+      aspect-ratio: 1.48 / 1; /* Giữ tỷ lệ chiều rộng và chiều cao của phong bì. */
+      filter: drop-shadow(0 18px 19px rgba(173, 93, 130, 0.18)); /* Tạo bóng mềm bên ngoài phong bì. */
+      transition: transform 500ms ease; /* Làm chuyển động phong bì mượt khi được mở. */
+    }
+
+    /* Mặt sau của phong bì. */
+    .envelope-back {
+      position: absolute; /* Đặt lớp này phủ lên khu vực phong bì. */
+      inset: 0; /* Kéo lớp này chạm cả bốn cạnh. */
+      border: 1px solid rgba(212, 119, 160, 0.35); /* Tạo viền hồng nhạt. */
+      border-radius: 13px; /* Bo nhẹ các góc phong bì. */
+      background: linear-gradient(145deg, #ffe4ef, #ffc6dd); /* Tạo màu nền phong bì chuyển sắc. */
+    }
+
+    /* Tờ giấy bên trong phong bì, sẽ trượt lên khi mở. */
+    .envelope-letter {
+      position: absolute; /* Đặt tờ giấy bên trong thân phong bì. */
+      left: 11%; /* Chừa khoảng trống bên trái. */
+      top: 10%; /* Chừa khoảng trống phía trên. */
+      display: grid; /* Dùng Grid để căn chữ trong tờ giấy. */
+      place-items: center; /* Căn nội dung giữa cả hai chiều. */
+      width: 78%; /* Tờ giấy rộng bằng 78% thân phong bì. */
+      height: 76%; /* Tờ giấy cao bằng 76% thân phong bì. */
+      border-radius: 7px; /* Bo nhẹ góc tờ giấy. */
+      background: #fffafd; /* Dùng nền trắng hồng để giống giấy thư. */
+      color: var(--pink-500); /* Dùng màu chữ hồng đậm. */
+      font-size: clamp(1.15rem, 4vw, 1.55rem); /* Điều chỉnh cỡ chữ theo thiết bị. */
+      font-weight: 800; /* Làm chữ trên thư nổi bật. */
+      letter-spacing: 0.06em; /* Tạo khoảng cách nhẹ giữa chữ. */
+      transform: translateY(0); /* Vị trí ban đầu của tờ giấy. */
+      transition: transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1); /* Làm tờ giấy trượt lên có độ nảy nhẹ. */
+    }
+
+    /* Mặt trước phong bì có hai nếp gấp tam giác. */
+    .envelope-front {
+      position: absolute; /* Đặt lớp mặt trước trên tờ giấy. */
+      inset: 0; /* Kéo lớp này phủ thân phong bì. */
+      overflow: hidden; /* Ẩn phần tam giác tràn ra ngoài. */
+      border-radius: 13px; /* Bo góc giống thân phong bì. */
+      background: linear-gradient(150deg, #ffc9df, #ffb4d2); /* Tạo màu mặt phong bì. */
+      clip-path: polygon(0 43%, 50% 78%, 100% 43%, 100% 100%, 0 100%); /* Cắt lớp nền thành hình nắp dưới của phong bì. */
+    }
+
+    /* Nắp phong bì là tam giác phía trên có thể xoay khi mở. */
+    .envelope-flap {
+      position: absolute; /* Đặt nắp ở đỉnh phong bì. */
+      left: 0; /* Căn sát cạnh trái. */
+      top: 0; /* Căn sát cạnh trên. */
+      width: 100%; /* Cho nắp rộng bằng phong bì. */
+      height: 64%; /* Chiều cao nắp chiếm khoảng hai phần ba phong bì. */
+      border-radius: 12px 12px 0 0; /* Bo hai góc phía trên. */
+      background: linear-gradient(155deg, #ffd9e9, #f79fc2); /* Tạo màu nắp phong bì. */
+      clip-path: polygon(0 0, 100% 0, 50% 100%); /* Cắt nắp thành hình tam giác úp xuống. */
+      transform-origin: top center; /* Chọn mép trên làm trục xoay nắp. */
+      transform: rotateX(0deg); /* Đặt nắp ở trạng thái đóng ban đầu. */
+      transition: transform 600ms ease, z-index 0ms 300ms; /* Tạo hiệu ứng mở nắp và đổi lớp sau nửa giây. */
+      z-index: 3; /* Đặt nắp trên các lớp còn lại. */
+    }
+
+    /* Hình con dấu trái tim trên phong bì. */
+    .envelope-seal {
+      position: absolute; /* Đặt con dấu chính giữa phong bì. */
+      left: 50%; /* Đưa mép trái con dấu đến giữa phong bì. */
+      top: 57%; /* Đưa con dấu xuống gần giữa phong bì. */
+      z-index: 4; /* Đặt con dấu trên mặt phong bì. */
+      display: grid; /* Dùng Grid để căn biểu tượng. */
+      place-items: center; /* Căn biểu tượng vào chính giữa. */
+      width: 42px; /* Đặt chiều rộng con dấu. */
+      height: 42px; /* Đặt chiều cao con dấu. */
+      border: 2px solid rgba(255, 255, 255, 0.72); /* Tạo viền trắng mờ. */
+      border-radius: 50%; /* Biến con dấu thành hình tròn. */
+      background: #e978a6; /* Tô nền con dấu hồng đậm. */
+      color: #fff; /* Tô biểu tượng trái tim màu trắng. */
+      font-size: 19px; /* Đặt kích thước trái tim. */
+      transform: translate(-50%, -50%); /* Căn chính xác tâm con dấu vào vị trí chỉ định. */
+      box-shadow: 0 5px 14px rgba(160, 66, 108, 0.22); /* Tạo bóng nhỏ cho con dấu. */
+    }
+
+    /* Dòng hướng dẫn người xem chạm vào phong bì. */
+    .envelope-hint {
+      color: var(--pink-500); /* Dùng màu hồng nổi bật. */
+      font-size: 0.9rem; /* Dùng cỡ chữ vừa phải. */
+      font-weight: 700; /* Làm dòng hướng dẫn đậm hơn. */
+      letter-spacing: 0.04em; /* Tăng khoảng cách ký tự. */
+    }
+
+    /* Trạng thái khi người xem đã mở phong bì. */
+    .envelope-button.is-open .envelope {
+      transform: translateY(8px) scale(0.96); /* Hạ và thu nhỏ phong bì nhẹ khi mở. */
+    }
+
+    /* Khi mở, tờ giấy trượt lên khỏi phong bì. */
+    .envelope-button.is-open .envelope-letter {
+      transform: translateY(-42%); /* SỬA LỖI CHỒNG LẤN: cho tờ giấy trượt lên vừa đủ để lộ ra, không phủ lên dòng mô tả phía trên. */
+    }
+
+    /* Khi mở, nắp phong bì lật ngược ra sau. */
+    .envelope-button.is-open .envelope-flap {
+      z-index: 1; /* Đưa nắp xuống sau tờ giấy. */
+      transform: rotateX(110deg); /* SỬA LỖI CHỒNG LẤN: mở nắp theo góc 110 độ để nắp bật lên nhưng không vươn quá cao đè lên tiêu đề và lời giới thiệu. */
+    }
+
+    /* Vùng nội dung sẽ xuất hiện sau khi phong bì được mở. */
+    .experience {
+      animation: appear-up 850ms ease both; /* Cho toàn bộ nội dung trượt lên và hiện dần. */
+    }
+
+    /* Quy tắc ẩn nội dung theo thuộc tính hidden của HTML. */
+    [hidden] {
+      display: none !important; /* Buộc phần tử hidden thực sự biến mất, tránh CSS ghi đè. */
+    }
+
+    /* Khối nền kính mờ dùng chung cho các khu vực chính. */
+    .glass-card {
+      border: 1px solid rgba(255, 255, 255, 0.9); /* Tạo viền sáng quanh thẻ. */
+      border-radius: var(--round-large); /* Bo góc theo giá trị dùng chung. */
+      background: var(--white-glass); /* Dùng nền trắng hơi trong suốt. */
+      box-shadow: var(--soft-shadow); /* Thêm bóng mềm phía dưới thẻ. */
+      -webkit-backdrop-filter: blur(12px); /* Làm mờ nền phía sau thẻ trên trình duyệt hỗ trợ. */
+      backdrop-filter: blur(12px); /* Làm mờ nền phía sau thẻ. */
+    }
+
+    /* Khu vực đếm ngược. */
+    .countdown-section {
+      padding: clamp(24px, 5vw, 48px); /* Tăng giảm khoảng đệm theo kích thước màn hình. */
+      text-align: center; /* Căn toàn bộ chữ và đồng hồ vào giữa. */
+    }
+
+    /* Tiêu đề phụ nhỏ phía trên tiêu đề lớn. */
+    .section-kicker {
+      margin: 0 0 9px; /* Tạo khoảng cách với tiêu đề phía dưới. */
+      color: var(--pink-500); /* Dùng màu hồng nhấn. */
+      font-size: 0.75rem; /* Dùng cỡ chữ nhỏ. */
+      font-weight: 800; /* Tăng độ đậm. */
+      letter-spacing: 0.17em; /* Tạo cảm giác tinh tế bằng khoảng cách chữ. */
+      text-transform: uppercase; /* Chuyển chữ tiếng Anh thành in hoa. */
+    }
+
+    /* Tiêu đề của mỗi khu vực. */
+    .section-title {
+      margin: 0; /* Xóa lề mặc định. */
+      color: var(--rose-900); /* Dùng màu chữ chính. */
+      font-size: clamp(1.7rem, 5vw, 2.8rem); /* Co giãn cỡ tiêu đề tùy màn hình. */
+      font-weight: 800; /* Tạo độ đậm cho tiêu đề. */
+      letter-spacing: -0.035em; /* Thu nhẹ khoảng cách chữ. */
+      line-height: 1.15; /* Điều chỉnh khoảng cách dòng. */
+    }
+
+    /* Mô tả dưới tiêu đề khu vực. */
+    .section-description {
+      max-width: 610px; /* Không để dòng chữ quá dài. */
+      margin: 12px auto 0; /* Tạo khoảng cách phía trên và căn giữa. */
+      color: var(--text-soft); /* Dùng màu chữ phụ. */
+      font-size: 0.98rem; /* Cỡ chữ nội dung. */
+      line-height: 1.7; /* Tăng khoảng cách dòng. */
+    }
+
+    /* Lưới bốn ô hiển thị ngày, giờ, phút và giây. */
+    .countdown-grid {
+      display: grid; /* Dùng CSS Grid để chia ô. */
+      grid-template-columns: repeat(4, minmax(0, 1fr)); /* Chia thành bốn cột có độ rộng bằng nhau. */
+      gap: 12px; /* Tạo khoảng cách giữa các ô. */
+      max-width: 680px; /* Giới hạn chiều rộng của đồng hồ. */
+      margin: 34px auto 0; /* Tạo khoảng cách phía trên và căn giữa. */
+    }
+
+    /* Một ô đơn vị thời gian. */
+    .time-box {
+      min-width: 0; /* Cho phép ô co lại trong màn hình nhỏ. */
+      padding: 19px 8px 16px; /* Tạo khoảng đệm bên trong ô. */
+      border: 1px solid rgba(240, 164, 195, 0.42); /* Tạo viền hồng nhạt. */
+      border-radius: 18px; /* Bo tròn góc ô. */
+      background: rgba(255, 255, 255, 0.72); /* Tạo nền trắng trong nhẹ. */
+    }
+
+    /* Con số lớn trong đồng hồ. */
+    .time-number {
+      display: block; /* Đặt số trên một dòng riêng. */
+      color: var(--pink-500); /* Tô số bằng màu hồng đậm. */
+      font-size: clamp(1.7rem, 6vw, 3.1rem); /* Cỡ số tự thay đổi theo màn hình. */
+      font-weight: 800; /* Làm số thật rõ. */
+      line-height: 1; /* Bỏ khoảng trống dư theo chiều cao chữ. */
+      font-variant-numeric: tabular-nums; /* Giữ độ rộng chữ số ổn định để đồng hồ không rung ngang. */
+    }
+
+    /* Nhãn ngày, giờ, phút hoặc giây. */
+    .time-label {
+      display: block; /* Đặt nhãn ở dòng dưới con số. */
+      margin-top: 9px; /* Tạo khoảng cách giữa số và nhãn. */
+      color: var(--text-soft); /* Dùng màu chữ phụ. */
+      font-size: 0.74rem; /* Dùng cỡ chữ nhỏ gọn. */
+      font-weight: 700; /* Làm nhãn dễ nhìn. */
+      letter-spacing: 0.08em; /* Tăng khoảng cách giữa các ký tự. */
+      text-transform: uppercase; /* Chuyển nhãn thành chữ in hoa. */
+    }
+
+    /* Dòng thông báo khi thời khắc năm mới đã đến. */
+    .countdown-done {
+      margin: 26px 0 0; /* Tạo khoảng cách phía trên. */
+      color: var(--pink-500); /* Dùng màu hồng đậm. */
+      font-size: 1.02rem; /* Cỡ chữ vừa phải. */
+      font-weight: 700; /* Làm thông báo nổi bật. */
+      line-height: 1.6; /* Tăng khoảng cách dòng nếu thông báo xuống dòng. */
+    }
+
+    /* Khu vực lời chúc chỉ hiển thị khi đã đến năm mới. */
+    .celebration-section {
+      margin-top: 24px; /* Tạo khoảng cách với đồng hồ đếm ngược. */
+      padding: clamp(25px, 5vw, 48px); /* Tạo khoảng đệm linh hoạt. */
+      text-align: center; /* Căn tiêu đề và lời chúc vào giữa. */
+    }
+
+    /* Tiêu đề Chúc mừng năm mới. */
+    .celebration-title {
+      margin: 0; /* Xóa lề mặc định. */
+      color: var(--pink-500); /* Dùng màu hồng nổi bật. */
+      font-size: clamp(2rem, 7vw, 4.1rem); /* Cỡ tiêu đề linh hoạt theo màn hình. */
+      font-weight: 900; /* Làm tiêu đề đậm. */
+      letter-spacing: -0.05em; /* Thu nhẹ khoảng cách ký tự. */
+      line-height: 1.05; /* Giữ các dòng tiêu đề gần nhau. */
+      text-shadow: 0 8px 24px rgba(228, 111, 158, 0.13); /* Tạo ánh hồng mềm quanh chữ. */
+    }
+
+    /* Dòng giới thiệu lời chúc. */
+    .wish-intro {
+      margin: 13px 0 0; /* Tạo khoảng cách phía trên. */
+      color: var(--text-soft); /* Dùng màu chữ dịu. */
+      font-size: 0.96rem; /* Cỡ chữ phụ. */
+      line-height: 1.7; /* Giúp đọc thoải mái. */
+    }
+
+    /* Khung hiển thị chữ đang được gõ ra. */
+    .typed-wish {
+      max-width: 720px; /* Giới hạn chiều rộng của lời chúc. */
+      min-height: 170px; /* Giữ chiều cao ổn định trong lúc chữ đang xuất hiện. */
+      margin: 28px auto 0; /* Tạo khoảng cách phía trên và căn giữa. */
+      padding: 24px clamp(17px, 4vw, 35px); /* Tạo khoảng đệm trong khung. */
+      border: 1px solid rgba(239, 168, 197, 0.42); /* Tạo viền hồng mỏng. */
+      border-radius: 22px; /* Bo tròn khung lời chúc. */
+      background: rgba(255, 255, 255, 0.68); /* Dùng nền trắng trong nhẹ. */
+      color: var(--rose-900); /* Dùng màu chữ chính. */
+      font-size: clamp(0.98rem, 2.5vw, 1.08rem); /* Cỡ chữ co giãn theo thiết bị. */
+      line-height: 1.9; /* Tạo khoảng cách dòng thoáng. */
+      text-align: left; /* Căn trái để đoạn văn dễ đọc. */
+      white-space: pre-line; /* Giữ các ký tự xuống dòng trong lời chúc. */
+    }
+
+    /* Con trỏ nhấp nháy giả lập máy đánh chữ. */
+    .typing-cursor {
+      display: inline-block; /* Cho phép đặt kích thước và hiệu ứng cho con trỏ. */
+      width: 2px; /* Đặt độ rộng con trỏ. */
+      height: 1.1em; /* Đặt chiều cao tương đương chữ. */
+      margin-left: 3px; /* Tạo khoảng cách với ký tự cuối. */
+      vertical-align: -0.15em; /* Căn con trỏ gần đường chân chữ. */
+      background: var(--pink-500); /* Tô con trỏ bằng màu hồng đậm. */
+      animation: blink 800ms steps(2, start) infinite; /* Cho con trỏ bật tắt liên tục. */
+    }
+
+    /* Khu vực kỷ niệm. */
+    .memories-section {
+      margin-top: 24px; /* Tạo khoảng cách với khu vực phía trên. */
+      padding: clamp(24px, 5vw, 42px); /* Tạo khoảng đệm linh hoạt. */
+    }
+
+    /* Lưới chứa ba thẻ ảnh. */
+    .memory-grid {
+      display: grid; /* Dùng Grid để sắp xếp các thẻ. */
+      grid-template-columns: repeat(3, minmax(0, 1fr)); /* Máy tính hiển thị ba cột bằng nhau. */
+      gap: 17px; /* Tạo khoảng cách giữa các thẻ. */
+      margin-top: 28px; /* Tạo khoảng cách với phần tiêu đề. */
+    }
+
+    /* Một thẻ kỷ niệm gồm ảnh và chú thích. */
+    .memory-card {
+      min-width: 0; /* Cho phép thẻ co lại đúng trong lưới. */
+      overflow: hidden; /* Ẩn phần nội dung tràn ra ngoài góc bo. */
+      border: 1px solid rgba(239, 168, 197, 0.42); /* Tạo viền hồng nhẹ. */
+      border-radius: 20px; /* Bo góc thẻ ảnh. */
+      background: rgba(255, 255, 255, 0.82); /* Tạo nền trắng hơi trong. */
+      transition: transform 250ms ease, box-shadow 250ms ease; /* Làm hiệu ứng nhấc thẻ mượt khi rê chuột. */
+    }
+
+    /* Hiệu ứng nổi lên khi rê chuột trên thẻ, chỉ có ý nghĩa trên thiết bị có chuột. */
+    .memory-card:hover {
+      transform: translateY(-5px); /* Nhấc thẻ lên 5 pixel khi rê chuột. */
+      box-shadow: 0 16px 35px rgba(173, 93, 130, 0.14); /* Tăng độ đậm của bóng khi rê chuột. */
+    }
+
+    /* Khung ảnh để giữ tỷ lệ ảnh đồng đều giữa ba thẻ. */
+    .memory-photo {
+      position: relative; /* Làm mốc đặt lớp thông báo ảnh dự phòng. */
+      display: grid; /* Dùng Grid để căn nội dung dự phòng. */
+      place-items: center; /* Căn nội dung dự phòng vào giữa. */
+      overflow: hidden; /* Ẩn phần ảnh nằm ngoài khung. */
+      aspect-ratio: 4 / 4.6; /* Tạo khung ảnh dọc vừa phải. */
+      background: linear-gradient(145deg, #ffe3ef, #fff4f9); /* Tô nền dự phòng nếu ảnh chưa có. */
+    }
+
+    /* Ảnh thật trong từng thẻ kỷ niệm. */
+    .memory-photo img {
+      display: block; /* Loại bỏ khoảng trống thừa phía dưới ảnh nội tuyến. */
+      width: 100%; /* Cho ảnh rộng bằng khung chứa. */
+      height: 100%; /* Cho ảnh cao bằng khung chứa. */
+      object-fit: cover; /* Cắt ảnh vừa khung mà không làm méo ảnh. */
+      object-position: center; /* Ưu tiên phần trung tâm ảnh khi cần cắt. */
+      transition: transform 500ms ease; /* Làm hiệu ứng phóng ảnh mượt. */
+    }
+
+    /* Phóng ảnh nhẹ khi rê chuột trên thẻ. */
+    .memory-card:hover .memory-photo img {
+      transform: scale(1.035); /* Phóng ảnh thêm 3,5% khi rê chuột. */
+    }
+
+    /* Nội dung thay thế khi ảnh bị thiếu hoặc tên file sai. */
+    .photo-fallback {
+      position: absolute; /* Đặt nội dung dự phòng phủ lên khung ảnh. */
+      inset: 0; /* Kéo nội dung phủ toàn khung. */
+      display: grid; /* Dùng Grid để căn nội dung. */
+      place-content: center; /* Căn cả biểu tượng và chữ vào giữa. */
+      gap: 9px; /* Tạo khoảng cách giữa biểu tượng và chữ. */
+      padding: 18px; /* Tránh chữ chạm sát mép khung. */
+      color: #b66b8d; /* Dùng màu hồng trầm cho nội dung dự phòng. */
+      text-align: center; /* Căn chữ vào giữa. */
+    }
+
+    /* Biểu tượng ảnh dự phòng. */
+    .photo-fallback strong {
+      font-size: 2rem; /* Làm biểu tượng trái tim lớn hơn. */
+      font-weight: 500; /* Không cần biểu tượng quá đậm. */
+    }
+
+    /* Dòng tên file ảnh dự phòng. */
+    .photo-fallback span {
+      font-size: 0.82rem; /* Dùng cỡ chữ nhỏ cho tên file. */
+      font-weight: 700; /* Làm tên file dễ nhìn. */
+      overflow-wrap: anywhere; /* Cho phép tên file xuống dòng nếu quá dài. */
+    }
+
+    /* Phần chú thích nằm dưới ảnh. */
+    .memory-caption {
+      padding: 15px 15px 18px; /* Tạo khoảng đệm quanh chú thích. */
+      color: var(--text-soft); /* Dùng màu chữ phụ. */
+      font-size: 0.91rem; /* Cỡ chữ chú thích. */
+      line-height: 1.6; /* Tăng khoảng cách dòng. */
+      text-align: center; /* Căn chú thích vào giữa. */
+    }
+
+    /* Dòng nhấn mạnh đầu chú thích. */
+    .memory-caption strong {
+      display: block; /* Đưa dòng nhấn mạnh thành một dòng riêng. */
+      margin-bottom: 5px; /* Tạo khoảng cách với câu mô tả bên dưới. */
+      color: var(--rose-900); /* Dùng màu chữ chính. */
+      font-size: 0.96rem; /* Tăng nhẹ cỡ chữ. */
+    }
+
+    /* Khu vực nút bất ngờ ở cuối nội dung. */
+    .surprise-section {
+      margin-top: 24px; /* Tạo khoảng cách với khu vực kỷ niệm. */
+      padding: clamp(27px, 5vw, 48px); /* Tạo khoảng đệm linh hoạt. */
+      text-align: center; /* Căn các thành phần vào giữa. */
+    }
+
+    /* Đoạn giải thích nút bất ngờ. */
+    .surprise-copy {
+      max-width: 540px; /* Giới hạn chiều rộng đoạn văn. */
+      margin: 12px auto 0; /* Tạo khoảng cách phía trên và căn giữa. */
+      color: var(--text-soft); /* Dùng màu chữ phụ. */
+      font-size: 0.97rem; /* Đặt cỡ chữ vừa phải. */
+      line-height: 1.7; /* Tăng khoảng cách dòng. */
+    }
+
+    /* Kiểu chung cho nút chính. */
+    .primary-button {
+      display: inline-flex; /* Cho phép căn biểu tượng và chữ trên cùng một hàng. */
+      align-items: center; /* Căn giữa theo chiều dọc. */
+      justify-content: center; /* Căn giữa theo chiều ngang. */
+      gap: 9px; /* Tạo khoảng cách giữa biểu tượng và chữ. */
+      min-height: 50px; /* Đảm bảo nút đủ cao để chạm trên điện thoại. */
+      margin-top: 24px; /* Tạo khoảng cách phía trên nút. */
+      padding: 13px 23px; /* Tạo khoảng đệm trong nút. */
+      border: 0; /* Bỏ viền mặc định. */
+      border-radius: 999px; /* Bo tròn thành nút hình viên thuốc. */
+      background: linear-gradient(135deg, #f38db6, #db6496); /* Tạo nền nút chuyển sắc hồng. */
+      color: #fff; /* Đặt chữ nút màu trắng. */
+      font: inherit; /* Kế thừa font của trang. */
+      font-size: 0.96rem; /* Cỡ chữ nút. */
+      font-weight: 800; /* Làm chữ nút đậm. */
+      box-shadow: 0 10px 24px rgba(219, 100, 150, 0.22); /* Tạo bóng hồng phía dưới nút. */
+      cursor: pointer; /* Hiển thị con trỏ bàn tay trên máy tính. */
+      transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease; /* Làm hiệu ứng tương tác mượt. */
+      -webkit-tap-highlight-color: transparent; /* Bỏ hiệu ứng nháy mặc định khi chạm trên một số thiết bị. */
+    }
+
+    /* Khi rê chuột hoặc nhấn giữ nút chính. */
+    .primary-button:hover {
+      transform: translateY(-2px); /* Nâng nút lên nhẹ khi rê chuột. */
+      box-shadow: 0 14px 29px rgba(219, 100, 150, 0.28); /* Làm bóng đậm hơn khi tương tác. */
+      filter: saturate(1.05); /* Tăng độ rực màu nhẹ. */
+    }
+
+    /* Khi nhấn nút chính. */
+    .primary-button:active {
+      transform: translateY(0) scale(0.985); /* Tạo cảm giác nút được nhấn xuống. */
+    }
+
+    /* Thông báo riêng hiện ra sau khi bấm nút bất ngờ. */
+    .secret-message {
+      max-width: 600px; /* Giới hạn chiều rộng câu nhắn. */
+      margin: 22px auto 0; /* Tạo khoảng cách và căn giữa. */
+      padding: 18px 20px; /* Tạo khoảng đệm quanh câu nhắn. */
+      border: 1px solid rgba(239, 168, 197, 0.48); /* Tạo viền hồng mỏng. */
+      border-radius: 18px; /* Bo góc khung tin nhắn. */
+      background: rgba(255, 255, 255, 0.72); /* Tạo nền trắng trong nhẹ. */
+      color: var(--rose-900); /* Dùng màu chữ chính. */
+      font-size: 1.02rem; /* Đặt cỡ chữ dễ đọc. */
+      font-weight: 700; /* Làm câu nhắn nổi bật. */
+      line-height: 1.75; /* Tăng khoảng cách dòng. */
+      animation: appear-up 500ms ease both; /* Làm câu nhắn hiện dần và trượt lên. */
+    }
+
+    /* Chân trang. */
+    .page-footer {
+      padding: 30px 10px 0; /* Tạo khoảng cách phía trên và hai bên. */
+      color: #a27b8d; /* Dùng màu chữ nhạt hơn nội dung chính. */
+      font-size: 0.82rem; /* Dùng cỡ chữ nhỏ. */
+      line-height: 1.6; /* Giữ dòng chân trang dễ đọc. */
+      text-align: center; /* Căn chân trang giữa. */
+    }
+
+    /* Nút nhạc cố định ở góc màn hình. */
+    .music-button {
+      position: fixed; /* Giữ nút ở một vị trí cố định khi cuộn trang. */
+      right: max(16px, env(safe-area-inset-right)); /* Chừa khoảng cách mép phải, có tính đến vùng an toàn trên điện thoại. */
+      bottom: max(16px, env(safe-area-inset-bottom)); /* Chừa khoảng cách mép dưới, có tính đến vùng an toàn trên điện thoại. */
+      z-index: 20; /* Đặt nút nhạc trên các nội dung khác. */
+      display: inline-flex; /* Căn biểu tượng và chữ trên cùng hàng. */
+      align-items: center; /* Căn giữa theo chiều dọc. */
+      justify-content: center; /* Căn giữa theo chiều ngang. */
+      gap: 8px; /* Tạo khoảng cách giữa biểu tượng và dòng chữ. */
+      min-height: 46px; /* Tăng vùng chạm cho điện thoại. */
+      padding: 11px 15px; /* Tạo khoảng đệm cho nút. */
+      border: 1px solid rgba(255, 255, 255, 0.9); /* Tạo viền trắng nhẹ. */
+      border-radius: 999px; /* Bo nút thành hình viên thuốc. */
+      background: rgba(255, 255, 255, 0.88); /* Dùng nền trắng gần đục để dễ đọc. */
+      color: var(--rose-900); /* Dùng màu chữ chính. */
+      font: inherit; /* Kế thừa kiểu chữ của trang. */
+      font-size: 0.84rem; /* Dùng cỡ chữ nhỏ gọn. */
+      font-weight: 800; /* Làm chữ đậm để rõ trên nền sáng. */
+      box-shadow: 0 8px 25px rgba(173, 93, 130, 0.16); /* Tạo bóng dưới nút. */
+      cursor: pointer; /* Hiển thị con trỏ bàn tay. */
+      -webkit-backdrop-filter: blur(10px); /* Làm mờ nền sau nút trên trình duyệt hỗ trợ. */
+      backdrop-filter: blur(10px); /* Làm mờ nền sau nút. */
+      -webkit-tap-highlight-color: transparent; /* Bỏ hiệu ứng nháy khi chạm trên một số trình duyệt di động. */
+    }
+
+    /* Màu nút nhạc khi nhạc đang phát. */
+    .music-button.is-playing {
+      background: #fff0f6; /* Tô nền hồng nhạt để nhận biết nhạc đang bật. */
+      color: #c34f83; /* Đổi chữ sang hồng đậm hơn. */
+    }
+
+    /* Các trái tim được JavaScript tạo ra khi nhấn nút bất ngờ. */
+    .flying-heart {
+      position: fixed; /* Đặt trái tim theo màn hình, không phụ thuộc vị trí trong trang. */
+      left: var(--heart-left); /* Lấy vị trí ngang do JavaScript truyền vào. */
+      bottom: -35px; /* Bắt đầu ở bên dưới mép màn hình. */
+      z-index: 15; /* Đặt trái tim trên nội dung nhưng dưới nút nhạc. */
+      color: var(--heart-color); /* Lấy màu trái tim do JavaScript chọn. */
+      font-size: var(--heart-size); /* Lấy kích thước trái tim do JavaScript chọn. */
+      line-height: 1; /* Bỏ khoảng trống dư quanh ký tự trái tim. */
+      pointer-events: none; /* Không cho trái tim cản thao tác chạm. */
+      text-shadow: 0 5px 15px rgba(219, 100, 150, 0.2); /* Tạo bóng mờ cho trái tim. */
+      animation: heart-rise var(--heart-duration) ease-out forwards; /* Bay lên và mờ dần trong khoảng thời gian được chọn. */
+      will-change: transform, opacity; /* Báo trình duyệt chuẩn bị tối ưu hai thuộc tính chuyển động. */
+    }
+
+    /* Hiệu ứng hiện nội dung từ dưới lên. */
+    @keyframes appear-up {
+      from {
+        opacity: 0; /* Bắt đầu trong suốt. */
+        transform: translateY(18px); /* Bắt đầu thấp hơn vị trí đích 18 pixel. */
+      }
+      to {
+        opacity: 1; /* Kết thúc với độ trong suốt hoàn toàn. */
+        transform: translateY(0); /* Kết thúc ở vị trí ban đầu. */
+      }
+    }
+
+    /* Hiệu ứng nhấp nháy con trỏ máy đánh chữ. */
+    @keyframes blink {
+      to {
+        visibility: hidden; /* Ẩn con trỏ ở nửa chu kỳ để tạo cảm giác nhấp nháy. */
+      }
+    }
+
+    /* Hiệu ứng trái tim bay từ dưới lên trên. */
+    @keyframes heart-rise {
+      0% {
+        opacity: 0; /* Bắt đầu trong suốt. */
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(0.65); /* Bắt đầu tại vị trí ban đầu với kích thước nhỏ. */
+      }
+      12% {
+        opacity: 1; /* Hiện rõ trái tim sau khi bắt đầu bay. */
+      }
+      100% {
+        opacity: 0; /* Mờ dần khi gần kết thúc chuyển động. */
+        transform: translate3d(var(--heart-drift), -110vh, 0) rotate(var(--heart-rotation)) scale(1.25); /* Bay lên cao, lệch ngang, xoay và phóng lớn nhẹ. */
+      }
+    }
+
+    /* Khi người xem chọn chế độ giảm chuyển động trong hệ điều hành. */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important; /* Tắt cuộn mượt để giảm chuyển động. */
+        animation-duration: 0.01ms !important; /* Rút ngắn hoạt ảnh xuống gần như tức thời. */
+        animation-iteration-count: 1 !important; /* Không lặp hoạt ảnh nhiều lần. */
+        transition-duration: 0.01ms !important; /* Rút ngắn hiệu ứng chuyển trạng thái. */
+      }
+    }
+
+    /* Điều chỉnh bố cục cho máy tính bảng và điện thoại. */
+    @media (max-width: 720px) {
+      .page-shell {
+        width: min(calc(100% - 22px), var(--page-width)); /* Giảm lề hai bên để tận dụng màn hình nhỏ. */
+        padding-top: 14px; /* Giảm khoảng trống phía trên. */
+        padding-bottom: 34px; /* Giảm khoảng trống phía dưới. */
+      }
+
+      .opening {
+        min-height: min(670px, calc(100svh - 18px)); /* Điều chỉnh chiều cao màn hình mở đầu trên điện thoại. */
+        padding-top: 22px; /* Giảm khoảng đệm trên. */
+      }
+
+      .memory-grid {
+        grid-template-columns: 1fr; /* Chuyển ba thẻ ảnh thành một cột trên điện thoại. */
+        gap: 14px; /* Giữ khoảng cách vừa phải giữa các thẻ. */
+      }
+
+      .memory-card {
+        display: grid; /* Chuyển thẻ thành bố cục Grid. */
+        grid-template-columns: minmax(115px, 0.9fr) 1.1fr; /* Đặt ảnh bên trái và chú thích bên phải. */
+        align-items: center; /* Căn chú thích vào giữa chiều cao thẻ. */
+      }
+
+      .memory-photo {
+        aspect-ratio: 1 / 1.12; /* Dùng khung ảnh gần vuông để phù hợp bố cục ngang. */
+      }
+
+      .memory-caption {
+        padding: 14px; /* Giảm khoảng đệm để dành chỗ cho ảnh và chữ. */
+      }
+    }
+
+    /* Điều chỉnh thêm cho điện thoại rất hẹp. */
+    @media (max-width: 390px) {
+      .countdown-grid {
+        gap: 7px; /* Thu hẹp khoảng cách giữa bốn ô đồng hồ. */
+      }
+
+      .time-box {
+        padding: 15px 4px 13px; /* Giảm khoảng đệm trong ô đồng hồ. */
+        border-radius: 14px; /* Giảm độ bo góc cho ô nhỏ. */
+      }
+
+      .time-label {
+        font-size: 0.64rem; /* Thu nhỏ nhãn để không bị tràn. */
+        letter-spacing: 0.04em; /* Giảm khoảng cách chữ. */
+      }
+
+      .music-button {
+        right: 10px; /* Đưa nút nhạc gần mép phải hơn. */
+        bottom: 10px; /* Đưa nút nhạc gần mép dưới hơn. */
+        min-height: 42px; /* Thu chiều cao nút một chút. */
+        padding: 9px 12px; /* Thu khoảng đệm của nút. */
+      }
+    }

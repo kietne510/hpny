@@ -1,0 +1,48 @@
+HƯỚNG DẪN CÀI ĐẶT WEBSITE NA NA 2027
+===================================
+
+1. GIẢI NÉN ĐÚNG CÁCH
+- Tải file NaNa-2027-FIX-CSS.zip.
+- Nhấn chuột phải vào ZIP > Extract All (Giải nén tất cả).
+- Mở thư mục vừa giải nén. Ngay trong thư mục đó phải nhìn thấy cùng lúc:
+    index.html
+    style.css
+    script.js
+    HUONG_DAN.txt
+- Không mở một thư mục NaNa-2027 lồng bên trong một thư mục NaNa-2027 khác.
+
+2. THAY BỘ FILE CŨ
+- Mở thư mục dự án đang dùng trong VS Code (ví dụ HTML/NaNa-2027).
+- Sao chép CẢ BA file index.html, style.css, script.js từ thư mục vừa giải nén vào thư mục dự án.
+- Chọn Replace/Overwrite (Thay thế) khi Windows hỏi.
+- Ba file phải nằm cùng một cấp, không đặt style.css hoặc script.js vào thư mục con.
+
+3. KIỂM TRA CẤU TRÚC
+Ví dụ cấu trúc đúng:
+HTML/
+  NaNa-2027/
+    index.html
+    style.css
+    script.js
+    anh1.jpg
+    anh2.jpg
+    anh3.jpg
+    nhac.mp3
+
+Cấu trúc sai thường gặp:
+HTML/NaNa-2027/index.html
+HTML/NaNa-2027/NaNa-2027/style.css  <-- bị lồng thêm thư mục
+
+4. CHẠY LẠI WEBSITE
+- Nếu dùng VS Code Live Server: mở đúng index.html trong thư mục dự án rồi chọn Open with Live Server.
+- Nhấn Ctrl + F5 để tải lại toàn bộ CSS/JS, bỏ qua bộ nhớ đệm cũ.
+
+5. NẾU VẪN CHƯA CÓ GIAO DIỆN
+- Mở trang, nhấn F12 > tab Network > tải lại trang.
+- Tìm style.css. Nếu thấy 404/Not Found thì file CSS chưa nằm cạnh index.html hoặc tên file không chính xác.
+- Bật hiển thị phần mở rộng tên file trong File Explorer. Tên đúng phải là style.css, không phải style.css.txt hay style (1).css.
+- Trong bộ này, index.html đã liên kết tới ./style.css và ./script.js.
+
+ẢNH VÀ NHẠC
+- Đặt anh1.jpg, anh2.jpg, anh3.jpg và nhac.mp3 cạnh index.html (cùng thư mục).
+- Thiếu ảnh/nhạc không làm trang bị lỗi; chỉ phần tài nguyên tương ứng không hiển thị/phát.

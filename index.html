@@ -1,0 +1,277 @@
+<!doctype html>
+<!--
+  TRANG CHÚC MỪNG NĂM MỚI 2027 — PHẠM TUẤN KIỆT GỬI TRẦN HỒNG ĐOAN (NA NA)
+  ----------------------------------------------------------------------
+  CÁCH DÙNG NHANH:
+  1. Đặt file này trong cùng một thư mục với anh1.jpg, anh2.jpg, anh3.jpg và nhac.mp3.
+  2. Mở index.html bằng trình duyệt để xem thử.
+  3. Tìm các dòng có chữ "SỬA Ở ĐÂY" để đổi tên, lời chúc, chú thích ảnh hoặc câu bất ngờ.
+  4. Khi đăng lên mạng, hãy tải cả index.html và các tệp ảnh/nhạc lên cùng một thư mục.
+
+  Trang chỉ dùng HTML, CSS và JavaScript thuần, không cần cài thư viện.
+-->
+<!-- html là thẻ gốc bao toàn bộ tài liệu; lang="vi" thông báo trang dùng tiếng Việt. -->
+<html lang="vi">
+<!-- head chứa thông tin cấu hình, tiêu đề và CSS; phần này không hiển thị trực tiếp trong nội dung trang. -->
+<head>
+  <!-- Thẻ meta charset giúp trình duyệt hiển thị tiếng Việt có dấu chính xác. -->
+  <meta charset="UTF-8">
+
+  <!-- Thẻ meta viewport giúp trang co giãn đúng trên điện thoại và máy tính bảng. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Tiêu đề xuất hiện trên tab trình duyệt. Có thể thay nội dung ở đây. -->
+  <title>Chúc mừng năm mới 2027, Na Na!</title>
+
+  <!-- Mô tả ngắn có thể xuất hiện khi chia sẻ đường dẫn. -->
+  <meta name="description" content="Một lời chúc năm mới 2027 dành riêng cho Na Na, từ Tuấn Kiệt.">
+
+  <!--
+    CSS là phần định dạng giao diện.
+    Mỗi thuộc tính bên dưới đều có chú thích tiếng Việt để bạn dễ chỉnh sửa.
+  -->
+  <!-- Tải giao diện từ file CSS riêng style.css. SỬA Ở ĐÂY nếu đổi tên file CSS. -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<!-- body chứa toàn bộ nội dung mà người xem nhìn thấy và tương tác. -->
+<body>
+  <!-- Canvas là một vùng vẽ trống; JavaScript sẽ vẽ pháo hoa lên đây. -->
+  <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+
+  <!-- main chứa nội dung chính của trang, giúp cấu trúc HTML rõ nghĩa hơn. -->
+  <main class="page-shell">
+    <!-- section là một khu vực độc lập; đây là màn hình mở đầu của trang. -->
+    <section class="opening" id="openingSection" aria-labelledby="openingTitle">
+      <!-- p là đoạn văn; dòng này đóng vai trò nhãn giới thiệu nhỏ. -->
+      <p class="eyebrow">A little letter for the new year</p>
+
+      <!-- h1 là tiêu đề quan trọng nhất của trang. -->
+      <h1 id="openingTitle">Gửi <span>Na Na</span>,<!-- br là thẻ ngắt dòng, đưa phần chữ sau xuống dòng mới. --><br>một năm mới thật dịu dàng.</h1>
+
+      <!-- p là đoạn mô tả ngắn hướng dẫn người xem mở món quà. -->
+      <p class="opening-copy">Có một điều anh muốn gửi em trước khi năm mới bắt đầu. Chạm vào chiếc phong bì nhé.</p>
+
+      <!-- button tạo vùng có thể chạm/nhấn; JavaScript sẽ mở phong bì khi người xem bấm. -->
+      <button class="envelope-button" id="openEnvelopeButton" type="button" aria-expanded="false" aria-controls="experience">
+        <!-- span chỉ chứa nội dung chữ hỗ trợ trình đọc màn hình, không hiện trên giao diện. -->
+        <span class="visually-hidden">Mở phong bì lời chúc năm mới</span>
+
+        <!-- span là phần tử bao hình phong bì để CSS có thể tạo nhiều lớp. -->
+        <span class="envelope" aria-hidden="true">
+          <!-- span này tạo lớp mặt sau của phong bì. -->
+          <span class="envelope-back"></span>
+          <!-- span này là tờ giấy nằm bên trong phong bì. -->
+          <span class="envelope-letter">For Na Na</span>
+          <!-- span này tạo phần mặt trước và nếp gấp dưới của phong bì. -->
+          <span class="envelope-front"></span>
+          <!-- span này là nắp tam giác sẽ lật khi mở phong bì. -->
+          <span class="envelope-flap"></span>
+          <!-- span này là con dấu hình trái tim. -->
+          <span class="envelope-seal">♥</span>
+        </span>
+
+        <!-- span hiển thị lời nhắc tương tác bên dưới phong bì. -->
+        <span class="envelope-hint" id="envelopeHint">Chạm để mở thư · ♥</span>
+      </button>
+    </section>
+
+    <!--
+      div là phần tử bao nhóm nội dung.
+      Thuộc tính hidden giúp ẩn toàn bộ nội dung cho đến khi người xem mở phong bì.
+    -->
+    <div class="experience" id="experience" hidden>
+      <!-- section này chứa đồng hồ đếm ngược đến 00:00 ngày 01/01/2027 theo giờ thiết bị. -->
+      <section class="countdown-section glass-card" id="countdownSection" aria-labelledby="countdownTitle">
+        <!-- p là nhãn nhỏ phía trên tiêu đề. -->
+        <p class="section-kicker">The countdown</p>
+
+        <!-- h2 là tiêu đề cấp hai, đứng dưới tiêu đề h1 của cả trang. -->
+        <h2 class="section-title" id="countdownTitle">Cùng chờ khoảnh khắc giao thừa nhé</h2>
+
+        <!-- p giải thích mốc thời gian được tính theo đồng hồ trên thiết bị người xem. -->
+        <p class="section-description">Đồng hồ tự tính đến 0:00 ngày 01/01/2027 theo giờ trên thiết bị của em.</p>
+
+        <!-- div là lưới chứa bốn ô ngày, giờ, phút và giây. -->
+        <div class="countdown-grid" id="countdownGrid" aria-label="Thời gian còn lại">
+          <!-- div là ô hiển thị số ngày còn lại. -->
+          <div class="time-box">
+            <!-- span hiển thị con số ngày; JavaScript sẽ cập nhật nội dung. -->
+            <span class="time-number" id="daysValue">00</span>
+            <!-- span là nhãn đơn vị của con số ngày. -->
+            <span class="time-label">Ngày</span>
+          </div>
+          <!-- div là ô hiển thị số giờ còn lại. -->
+          <div class="time-box">
+            <!-- span hiển thị con số giờ. -->
+            <span class="time-number" id="hoursValue">00</span>
+            <!-- span là nhãn đơn vị giờ. -->
+            <span class="time-label">Giờ</span>
+          </div>
+          <!-- div là ô hiển thị số phút còn lại. -->
+          <div class="time-box">
+            <!-- span hiển thị con số phút. -->
+            <span class="time-number" id="minutesValue">00</span>
+            <!-- span là nhãn đơn vị phút. -->
+            <span class="time-label">Phút</span>
+          </div>
+          <!-- div là ô hiển thị số giây còn lại. -->
+          <div class="time-box">
+            <!-- span hiển thị con số giây. -->
+            <span class="time-number" id="secondsValue">00</span>
+            <!-- span là nhãn đơn vị giây. -->
+            <span class="time-label">Giây</span>
+          </div>
+        </div>
+
+        <!-- p này chỉ hiện khi đã đến năm mới hoặc người xem mở trang sau giao thừa. -->
+        <p class="countdown-done" id="countdownDone" hidden>2027 đã đến rồi. Lời chúc dành cho em bắt đầu nhé!</p>
+      </section>
+
+      <!-- section chứa pháo hoa và lời chúc đánh máy; ban đầu được ẩn. -->
+      <section class="celebration-section glass-card" id="celebrationSection" aria-labelledby="celebrationTitle" hidden>
+        <!-- p là nhãn nhỏ của phần chúc mừng. -->
+        <p class="section-kicker">A new chapter begins</p>
+
+        <!-- h2 là tiêu đề chúc mừng năm mới. -->
+        <h2 class="celebration-title" id="celebrationTitle">Chúc mừng năm mới 2027!</h2>
+
+        <!-- p là lời dẫn trước phần chữ được đánh máy. -->
+        <p class="wish-intro">Gửi Trần Hồng Đoan — Na Na của năm mới.</p>
+
+        <!-- p chứa lời chúc; JavaScript sẽ thêm từng ký tự vào đây. -->
+        <p class="typed-wish" id="typedWish" aria-live="polite"></p>
+      </section>
+
+      <!-- section là khu vực lưu lại ba kỷ niệm bằng hình ảnh. -->
+      <section class="memories-section glass-card" id="memoriesSection" aria-labelledby="memoriesTitle">
+        <!-- p là nhãn nhỏ của khu vực kỷ niệm. -->
+        <p class="section-kicker">Little moments</p>
+
+        <!-- h2 là tiêu đề của khu vực ảnh. -->
+        <h2 class="section-title" id="memoriesTitle">Một vài điều muốn giữ lại</h2>
+
+        <!-- p giới thiệu ngắn trước ba thẻ ảnh. -->
+        <p class="section-description">Ba khung ảnh nhỏ cho những khoảnh khắc mà mình muốn nhớ lâu hơn một chút.</p>
+
+        <!-- div là lưới chứa ba thẻ ảnh. -->
+        <div class="memory-grid">
+          <!-- article là một nội dung độc lập; thẻ đầu tiên chứa ảnh anh1.jpg. -->
+          <article class="memory-card">
+            <!-- div là khung ảnh; bên trong có ảnh thật và phần dự phòng nếu ảnh thiếu. -->
+            <div class="memory-photo">
+              <!-- img hiển thị ảnh từ file anh1.jpg; loading lazy giúp tải ảnh khi gần cuộn tới. -->
+              <img src="anh1.jpg" alt="Kỷ niệm đầu tiên của anh và em" loading="lazy">
+              <!-- div dự phòng hiện nếu ảnh không tồn tại hoặc không tải được. -->
+              <div class="photo-fallback" hidden>
+                <!-- strong nhấn mạnh biểu tượng trang trí. -->
+                <strong>♡</strong>
+                <!-- span nhắc người sửa thêm đúng tên file ảnh. -->
+                <span>Thêm ảnh: anh1.jpg</span>
+              </div>
+            </div>
+            <!-- div chứa tiêu đề và lời chú thích của ảnh đầu tiên. -->
+            <div class="memory-caption">
+              <!-- strong là dòng tiêu đề ngắn của thẻ ảnh. SỬA Ở ĐÂY nếu muốn đổi. -->
+              <strong>Ngày mình có nhau</strong>
+              <!-- span là chú thích ảnh. SỬA Ở ĐÂY nếu muốn thay bằng kỷ niệm thật. -->
+              <span>Một buổi hẹn bình thường, nhưng lại trở thành một trong những kỷ niệm mà anh muốn giữ mãi. Cảm ơn em vì đã cùng anh tạo nên những khoảnh khắc giản dị mà đáng nhớ.</span>
+            </div>
+          </article>
+
+          <!-- article là thẻ kỷ niệm thứ hai. -->
+          <article class="memory-card">
+            <!-- div là khung ảnh thứ hai. -->
+            <div class="memory-photo">
+              <!-- img hiển thị ảnh từ file anh2.jpg. -->
+              <img src="anh2.jpg" alt="Kỷ niệm thứ hai của anh và em" loading="lazy">
+              <!-- div dự phòng khi không có anh2.jpg. -->
+              <div class="photo-fallback" hidden>
+                <!-- strong hiển thị biểu tượng trái tim rỗng. -->
+                <strong>♡</strong>
+                <!-- span hiển thị tên file ảnh cần thêm. -->
+                <span>Thêm ảnh: anh2.jpg</span>
+              </div>
+            </div>
+            <!-- div chứa chú thích ảnh thứ hai. -->
+            <div class="memory-caption">
+              <!-- strong là tiêu đề ảnh. SỬA Ở ĐÂY để đổi nội dung. -->
+              <strong>Ngày mọi thứ chợt khác đi</strong>
+              <!-- span là mô tả kỷ niệm. SỬA Ở ĐÂY để ghi chú riêng. -->
+              <span>Có những chuyện xảy ra ngoài dự tính, và tai nạn hôm ấy là một ngày như thế. Anh chỉ mong mọi chuyện có thể bình an hơn, và mong em luôn biết rằng mình không phải đối mặt với những ngày khó khăn một mình.</span>
+            </div>
+          </article>
+
+          <!-- article là thẻ kỷ niệm thứ ba. -->
+          <article class="memory-card">
+            <!-- div là khung ảnh thứ ba. -->
+            <div class="memory-photo">
+              <!-- img hiển thị ảnh từ file anh3.jpg. -->
+              <img src="anh3.jpg" alt="Kỷ niệm thứ ba của anh và em" loading="lazy">
+              <!-- div dự phòng khi không có anh3.jpg. -->
+              <div class="photo-fallback" hidden>
+                <!-- strong hiển thị biểu tượng trang trí. -->
+                <strong>♡</strong>
+                <!-- span hiển thị tên file ảnh cần thêm. -->
+                <span>Thêm ảnh: anh3.jpg</span>
+              </div>
+            </div>
+            <!-- div chứa chú thích ảnh thứ ba. -->
+            <div class="memory-caption">
+              <!-- strong là tiêu đề ảnh. SỬA Ở ĐÂY để đổi. -->
+              <strong>Rồi mọi thứ cũng dần lành lại</strong>
+              <!-- span là mô tả ảnh. SỬA Ở ĐÂY để thêm lời riêng. -->
+              <span>Vết thương rồi cũng lành, những ngày khó khăn cũng dần ở lại phía sau. Nhìn lại bức ảnh này, anh chỉ thấy biết ơn vì em đã bình an, và vì chúng ta vẫn còn có những ngày tháng tiếp theo để cùng nhau viết tiếp.</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- section cuối là nơi đặt nút bất ngờ và lời nhắn riêng. -->
+      <section class="surprise-section glass-card" id="surpriseSection" aria-labelledby="surpriseTitle">
+        <!-- p là nhãn nhỏ trước tiêu đề. -->
+        <p class="section-kicker">One more thing</p>
+
+        <!-- h2 là tiêu đề của phần bất ngờ. -->
+        <h2 class="section-title" id="surpriseTitle">Trước khi khép lại...</h2>
+
+        <!-- p hướng dẫn người xem bấm nút. -->
+        <p class="surprise-copy">Anh còn để dành một điều nhỏ ở đây. Em thử bấm xem nhé.</p>
+
+        <!-- button kích hoạt hiệu ứng trái tim và câu nhắn riêng. -->
+        <button class="primary-button" id="surpriseButton" type="button">
+          <!-- span là biểu tượng trang trí trong nút. -->
+          <span aria-hidden="true">♥</span>
+          <!-- span là nhãn nút hiển thị cho người xem. -->
+          <span>Mở điều bất ngờ</span>
+        </button>
+
+        <!-- p chứa câu nhắn riêng; ban đầu được ẩn cho đến khi nhấn nút. -->
+        <p class="secret-message" id="secretMessage" hidden></p>
+      </section>
+
+      <!-- footer là chân trang, thường dùng cho chữ ký hoặc thông tin kết thúc. -->
+      <footer class="page-footer">
+        Made with care · 01.01.2027<!-- br là thẻ ngắt dòng, đưa chữ ký xuống dòng mới. --><br>
+        <!-- SỬA Ở ĐÂY: có thể đổi tên người gửi ở dòng chữ ký này. -->
+        Từ Kiệt, gửi Na Na ♥
+      </footer>
+    </div>
+  </main>
+
+  <!-- button cố định bật/tắt nhạc; nhạc chỉ phát khi người xem chủ động nhấn nút này. -->
+  <button class="music-button" id="musicToggleButton" type="button" aria-pressed="false" aria-label="Bật nhạc nền">
+    <!-- span là biểu tượng âm nhạc. -->
+    <span id="musicIcon" aria-hidden="true">♫</span>
+    <!-- span là chữ trạng thái nhạc. -->
+    <span id="musicLabel">Bật nhạc</span>
+  </button>
+
+  <!-- audio là phần tử phát âm thanh; loop giúp nhạc lặp lại khi hết bài. -->
+  <!-- SỬA Ở ĐÂY: đặt file nhac.mp3 cùng thư mục với index.html hoặc đổi đường dẫn src. -->
+  <audio id="backgroundMusic" src="nhac.mp3" preload="none" loop></audio>
+
+  <!-- script chứa JavaScript; trình duyệt chạy mã này để điều khiển tương tác và hiệu ứng của trang. -->
+  <!-- Tải các chức năng tương tác từ file JavaScript riêng script.js. -->
+  <script src="script.js" defer></script>
+</body>
+</html>
